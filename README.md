@@ -10,12 +10,12 @@ You need [Claude Code](https://claude.com/claude-code) or the Claude desktop app
 
 Paste this into Claude:
 
-> Clone https://github.com/YOUR-USERNAME/career_build into a folder called career_build in my home folder, read its CLAUDE.md, and set it up for me.
+> Clone https://github.com/sritarunid-stack/career_build into a folder called career_build in my home folder, read its CLAUDE.md, and set it up for me.
 
 Or do it yourself:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/career_build ~/career_build
+git clone https://github.com/sritarunid-stack/career_build ~/career_build
 cd ~/career_build
 claude "Set up my job search"
 ```
