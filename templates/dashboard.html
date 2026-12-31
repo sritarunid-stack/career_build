@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My job search</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f8,#15181d);--card:light-dark(#fff,#1e2229);--ink:light-dark(#1d2430,#e8ebf0);--soft:light-dark(#5b6472,#a3acba);--line:light-dark(#dde1e8,#323844);--accent:light-dark(#1f5fa8,#8fbcf0);--tint:light-dark(#e6eef8,#24344a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:32px 16px 64px}
+h1{margin:0;font-size:28px;line-height:1.2}h2{font-size:19px;margin:36px 0 12px}
+.soft{color:var(--soft);font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 12px}
+button,input{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 14px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);font-weight:600}
+input{width:100%}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 14px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border:0;font-size:14px;font-weight:500;color:var(--soft);white-space:nowrap}
+td a{color:var(--accent);font-weight:600}td .soft{display:block}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:28px 14px;margin:0}
+@media(max-width:640px){thead{display:none}tr{display:block;border-top:1px solid var(--line);padding:10px 0}td{display:block;border:0;padding:3px 14px}td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<h1>My job search</h1>
+<p class="soft" id="made"></p>
+<div class="tabs" id="tabs" role="group" aria-label="Show"></div>
+<input id="q" type="search" aria-label="Search jobs" placeholder="Search company, role or place">
+<div class="scroll" id="jobs"></div>
+<h2>Companies checked</h2>
+<div class="scroll" id="companies"></div>
+</main>
+<script>
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const T=[["Needs you",["held","ready"]],["To prepare",["found","approved"]],["Sent",["applied"]],["Heard back",["responded","assessment","interview","offer","hired"]],["Finished",["rejected","withdrawn","closed","skipped"]]];
+let tab=T.findIndex(t=>D.jobs.some(j=>t[1].includes(j.status)));if(tab<0)tab=0;
+const day=s=>s?new Date(s.length===10?s+"T12:00":s).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+function link(text,url){if(!/^https?:\/\//.test(url||""))return el("b","",text);const a=el("a","",text);a.href=url;a.target="_blank";a.rel="noopener";return a}
+function table(box,heads,rows,none){if(!rows.length)return box.replaceChildren(el("p","empty",none));
+  const t=el("table"),h=el("thead"),r=el("tr"),b=el("tbody");heads.forEach(x=>r.append(el("th","",x)));h.append(r);
+  rows.forEach(cells=>{const tr=el("tr");cells.forEach((c,i)=>{const td=el("td",heads[i]==="Score"?"num":"");if(i)td.dataset.l=heads[i];td.append(...[].concat(c));tr.append(td)});b.append(tr)});
+  t.append(h,b);box.replaceChildren(t)}
+function draw(){
+  $("tabs").replaceChildren(...T.map(([n,s],i)=>{const b=el("button","",n+" "+D.jobs.filter(j=>s.includes(j.status)).length);b.setAttribute("aria-pressed",i===tab);b.onclick=()=>{tab=i;draw();$("tabs").children[i].focus()};return b}));
+  const q=$("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows=D.jobs.filter(j=>T[tab][1].includes(j.status)&&q.every(w=>[j.company,j.title,j.location,j.track].join(" ").toLowerCase().includes(w)));
+  table($("jobs"),["Job","Score","Status","Date"],rows.map(j=>[
+    [link(j.title,j.url),el("span","soft",[j.company,j.location].filter(Boolean).join(", "))],
+    j.score_original==null?"Not scored":(j.score_tailored??j.score_original).toFixed(1)+(j.score_tailored!=null?" (was "+j.score_original.toFixed(1)+")":""),
+    [j.status[0].toUpperCase()+j.status.slice(1),...(j.next_step||j.status_note?[el("span","soft",j.next_step?j.next_step+(j.next_step_on?", by "+day(j.next_step_on):""):j.status_note)]:[])],
+    j.applied_on?"Sent "+day(j.applied_on):"Found "+day(j.found_on)]),q.length?"No jobs match.":"Nothing here right now.")}
+$("made").textContent="Updated "+new Date(D.made).toLocaleString()+". Only on this computer.";
+$("q").oninput=draw;draw();
+table($("companies"),["Company","Last checked","New jobs","Notes"],D.companies.sort((a,b)=>a.company.localeCompare(b.company)).map(c=>[link(c.company,c.url),day(c.last_checked)||"Never",String(c.last_found??"Not yet"),c.problem||(c.active?"":"Paused")||"None"]),"No companies yet.");
+</script>
+</body>
+</html>

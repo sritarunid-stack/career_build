@@ -1,0 +1,29 @@
+{
+  "person": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "city": "",
+    "linkedin": "",
+    "website": ""
+  },
+  "tracks": [],
+  "exclude_titles": [],
+  "exclude_companies": [],
+  "location": {
+    "places": [],
+    "remote": true,
+    "remote_only": false,
+    "remote_regions": []
+  },
+  "pay": { "minimum": null, "currency": "USD" },
+  "max_age_days": 30,
+  "work_authorization": { "countries": [], "needs_sponsorship": null },
+  "page_size": "letter",
+  "apply": {
+    "mode": "ask",
+    "minimum_score": 4.0,
+    "daily_limit": 10
+  },
+  "inbox": { "enabled": false, "rejections": "label" }
+}

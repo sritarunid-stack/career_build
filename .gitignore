@@ -1,0 +1,14 @@
+# Your private folder. Never remove this line.
+/my/
+/my-*/
+
+# Resumes and personal files dropped here by mistake
+*.docx
+*.pdf
+*.doc
+/resume*
+.env
+
+.claude/settings.local.json
+__pycache__/
+.DS_Store
